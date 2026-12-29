@@ -1418,7 +1418,11 @@
                   "const body = pm.response.json();",
                   "pm.test('Success', () => pm.expect(body.success).to.eql(true));",
                   "pm.test('Only published events', () => body.data.forEach((event) => pm.expect(event.status).to.eql('published')));",
-                  "pm.test('Has totals', () => pm.expect(body.meta).to.include.keys('page', 'limit', 'total', 'totalPages'));"
+                  "pm.test('Has totals', () => pm.expect(body.meta).to.include.keys('page', 'limit', 'total', 'totalPages'));",
+                  "// Position of the 2nd event and id of the 3rd, for the \"after\" request.",
+                  "const [, second, third] = body.data;",
+                  "pm.collectionVariables.set('after', `${second.publishAtUtc}_${second.id}`);",
+                  "pm.collectionVariables.set('nextEventId', third.id);"
                 ]
               }
             }
@@ -1548,6 +1552,105 @@
                 }
               ],
               "body": "{\n  \"success\": false,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Please correct the highlighted fields.\",\n  \"errors\": {\n    \"limit\": \"Limit can be at most 50\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List events after a position (infinite scroll)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Continues with the next event', () => pm.expect(body.data[0].id).to.eql(pm.collectionVariables.get('nextEventId')));",
+                  "pm.test('Total counts only the rest', () => pm.expect(body.meta.total).to.be.at.least(body.data.length));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events?limit=12&after={{after}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "12"
+                },
+                {
+                  "key": "after",
+                  "value": "{{after}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "\"after\" is <publishAtUtc>_<id> of the last event you received. Page numbers shift when someone deletes or publishes an event while you scroll; this position does not."
+          },
+          "response": [
+            {
+              "name": "400 VALIDATION_ERROR",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/events?limit=12&after=yesterday",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "events"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "12"
+                    },
+                    {
+                      "key": "after",
+                      "value": "yesterday"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Please correct the highlighted fields.\",\n  \"errors\": {\n    \"after\": \"After must be \\\"<publishAtUtc>_<id>\\\" of the last event you received\"\n  }\n}"
             }
           ]
         },
@@ -1832,6 +1935,56 @@
                 {
                   "key": "limit",
                   "value": "51"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error: invalid after",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Error is on the after field', () => pm.expect(body.errors).to.have.property('after'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/events?limit=12&after=yesterday",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "12"
+                },
+                {
+                  "key": "after",
+                  "value": "yesterday"
                 }
               ]
             },
@@ -2901,6 +3054,14 @@
     },
     {
       "key": "scheduledEventId",
+      "value": ""
+    },
+    {
+      "key": "after",
+      "value": ""
+    },
+    {
+      "key": "nextEventId",
       "value": ""
     }
   ]

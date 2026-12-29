@@ -50,6 +50,9 @@ Open **http://localhost:5273**. The API runs at http://localhost:4000/api.
 | `asha` | `User@123` | user | Asia/Kolkata |
 | `john` | `User@123` | user | America/New_York |
 
+The demo data has 34 events: 30 published, 3 unpublished (more than a year ahead) and 1 temporarily
+deleted. `server/scripts/sampleImage.js` draws the sample photos, so they need no licence.
+
 ### Import the dump instead of seeding
 
 `database/dump.sql` has the tables and the same demo data. Import it into an **empty** database.
@@ -90,11 +93,10 @@ Then start the app with `npm run dev`.
 
 | | |
 |---|---|
-| Published events ![Published events](docs/screenshots/events.png) | Create event ![Create event](docs/screenshots/create-event.png) |
+| Published events ![Published events](docs/screenshots/events.png) | Event details ![Event details](docs/screenshots/event-details.png) |
+| Create event ![Create event](docs/screenshots/create-event.png) | Admin categories ![Admin categories](docs/screenshots/admin-categories.png) |
 | Logged out by another browser ![Session replaced](docs/screenshots/session-replaced.png) | Admin events ![Admin events](docs/screenshots/admin-events.png) |
-| Admin delete ![Admin delete](docs/screenshots/admin-delete.png) | Admin categories ![Admin categories](docs/screenshots/admin-categories.png) |
-
-Phone width: [mobile-events.png](docs/screenshots/mobile-events.png)
+| Admin delete ![Admin delete](docs/screenshots/admin-delete.png) | Phone width ![Phone width](docs/screenshots/mobile-events.png) |
 
 ## API
 
@@ -207,7 +209,10 @@ Paths are inside `server/src/`.
 
 ## Manual checklist
 
-- [ ] Log in as `asha`: event cards show photos, category and local time with zone.
+- [ ] Log in as `asha`: event cards show a photo, category, short text and local time with zone.
+- [ ] Scroll down: more events load by themselves until "You're all caught up" (30 events).
+- [ ] Click a card: a dialog shows the full text and all photos. `Esc` closes it.
+- [ ] Make the window narrow: the menu moves behind a "Menu" button.
 - [ ] Refresh: still logged in. Open `/admin/events`: sent back to the event list.
 - [ ] Log in as `asha` in a second browser: the first one goes to login at once and names the browser.
 - [ ] Log in again in the first browser: now the second one is logged out.
@@ -219,4 +224,5 @@ Paths are inside `server/src/`.
 - [ ] Delete your own event. Events of others have no Delete button.
 - [ ] Log in as `admin`: filter by status, change page, refresh, press Back.
 - [ ] Delete an event as Temporary: find it under status "deleted". Delete it again as Permanent.
-- [ ] Add a root category and a child. Add `sports` as a root: "already exists".
+- [ ] Collapse and expand a category. Add a root category and a child. Add `sports` as a root:
+      "already exists".
