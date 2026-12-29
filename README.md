@@ -32,6 +32,9 @@ npm run dev
 
 Open **http://localhost:5273**. The API runs at http://localhost:4000/api.
 
+The client uses 5273 because Vite's default port, 5173, is often taken by another Vite app. To change it,
+edit both `port` in `client/vite.config.js` and `CLIENT_ORIGIN` in `server/.env`.
+
 | Value in `server/.env` | Docker (default) | Local MySQL |
 |---|---|---|
 | `DB_PORT` | **3307** | normally **3306** |
@@ -41,6 +44,9 @@ Open **http://localhost:5273**. The API runs at http://localhost:4000/api.
 
 > `npm run setup` installs packages, creates `server/.env` and the database if they are missing, and
 > **resets this app's tables** (`users`, `categories`, `events`, `event_media`) to the demo data.
+
+To use another database name with Docker, run `node server/scripts/createEnv.js` and edit `DB_NAME`
+before `npm run setup`.
 
 ### Demo logins
 
@@ -63,7 +69,10 @@ npm install
 node server/scripts/createEnv.js
 ```
 
-With Docker:
+If you already ran `npm run setup`, `event_portal` exists and is not empty. Then use a new name, for
+example `event_portal_dump`, in the commands below and as `DB_NAME` in `server/.env`.
+
+With Docker (MySQL must be running: `docker compose up -d --wait`):
 
 ```bash
 docker compose exec mysql mysql -uroot -pportal_root -e "CREATE DATABASE event_portal"
