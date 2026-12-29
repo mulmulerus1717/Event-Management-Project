@@ -14,7 +14,8 @@
     "setup": "npm install && npm run db:setup -w server",
     "dev": "concurrently -k -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "lint": "eslint .",
-    "test": "npm test -w server"
+    "test": "npm test -w server",
+    "check:login": "npm run check:login -w server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

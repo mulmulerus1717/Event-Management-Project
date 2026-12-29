@@ -57,3 +57,14 @@ time. Other tables are not touched.
 
 - The login rate limiter keeps its counts in memory, so they reset when the server restarts.
 - The Safari login flow is tested with a simulated Safari User-Agent, not on a real Safari.
+- `sequelize` 6 depends on an old `uuid`, so `npm audit` shows 2 moderate warnings. Do not run
+  `npm audit fix --force`: it would downgrade Sequelize to version 3.
+
+## Checking the single login by hand
+
+With `npm run dev` running, open a second terminal and run `npm run check:login`. It logs in as
+"Safari", connects a socket, logs in again as "Chrome" and prints the message Safari receives.
+Then it repeats this the other way round.
+
+`npm test` needs MySQL running, because the login flow is tested against the real database with a
+temporary user that is removed afterwards.
