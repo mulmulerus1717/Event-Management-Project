@@ -1,13 +1,13 @@
 # Event Management Portal
 
-Express + MySQL API with a React client. (The full README is completed in Phase 6.)
+Users publish events with photos at a chosen local time. Admins manage events and categories.
+Each account can be logged in from only one browser at a time.
 
-## Requirements
+**Stack:** Node.js, Express, Sequelize, MySQL 8, React (Vite), Socket.IO.
 
-- Node.js 20.19 or newer
-- MySQL 8, either through Docker or installed locally
+## Quick start
 
-## Setup
+You need **Node.js 20.19 or newer** and **MySQL 8** (or Docker, which runs MySQL for you).
 
 ### Option A: with Docker
 
@@ -23,75 +23,193 @@ npm run dev
 cp server/.env.example server/.env
 ```
 
-Edit the `DB_*` values in `server/.env`, then:
+Edit the `DB_*` values in `server/.env` (see the table), then:
 
 ```bash
 npm run setup
 npm run dev
 ```
 
-### Which database values go in `server/.env`?
+Open **http://localhost:5273**. The API runs at http://localhost:4000/api.
 
-| Value | Docker | Local MySQL |
+| Value in `server/.env` | Docker (default) | Local MySQL |
 |---|---|---|
-| `DB_PORT` | **3307** (the default) | normally **3306** |
+| `DB_PORT` | **3307** | normally **3306** |
 | `DB_USER` | `root` | your MySQL user |
 | `DB_PASSWORD` | `portal_root` | your MySQL password |
 
-`npm run setup` creates `server/.env` when it is missing and creates the database when it is
-missing. **It resets this app's tables** (`users`, `categories`, `events`, `event_media`) every
-time. Other tables are not touched.
+> `npm run setup` installs packages, creates `server/.env` and the database if they are missing, and
+> **resets this app's tables** (`users`, `categories`, `events`, `event_media`) to the demo data.
 
-- Client: http://localhost:5273
-- API: http://localhost:4000/api
-
-## Demo logins
+### Demo logins
 
 | Username | Password | Role | Time zone |
 |---|---|---|---|
-| admin | Admin@123 | admin | UTC |
-| asha | User@123 | user | Asia/Kolkata |
-| john | User@123 | user | America/New_York |
+| `admin` | `Admin@123` | admin | UTC |
+| `asha` | `User@123` | user | Asia/Kolkata |
+| `john` | `User@123` | user | America/New_York |
 
-## Assumptions and limits
+### Import the dump instead of seeding
 
-- The login rate limiter keeps its counts in memory, so they reset when the server restarts.
-- The Safari login flow is tested with a simulated Safari User-Agent, not on a real Safari.
-- `sequelize` 6 depends on an old `uuid`, so `npm audit` shows 2 moderate warnings. Do not run
-  `npm audit fix --force`: it would downgrade Sequelize to version 3.
+`database/dump.sql` has the tables and the same demo data. Import it into an **empty** database.
+These commands replace `npm run setup`:
 
-## Checking the single login by hand
+```bash
+npm install
+node server/scripts/createEnv.js
+```
 
-With `npm run dev` running, open a second terminal and run `npm run check:login`. It logs in as
-"Safari", connects a socket, logs in again as "Chrome" and prints the message Safari receives.
-Then it repeats this the other way round.
+With Docker:
 
-`npm test` needs MySQL running, because the login flow is tested against the real database with a
-temporary user that is removed afterwards.
+```bash
+docker compose exec mysql mysql -uroot -pportal_root -e "CREATE DATABASE event_portal"
+docker compose cp database/dump.sql mysql:/tmp/dump.sql
+docker compose exec mysql mysql -uroot -pportal_root event_portal -e "source /tmp/dump.sql"
+```
 
-## Notes on categories
+With your own MySQL (also edit `server/.env` as in option B):
 
-- Names are compared by MySQL's default collation, which ignores upper/lower case and accents
-  ("Café" and "cafe" count as the same name).
-- Duplicates are checked in the service, just before the insert. Two admins adding the same name at
-  the very same moment could therefore both succeed.
+```bash
+mysql -u root -p -e "CREATE DATABASE event_portal"
+mysql -u root -p event_portal -e "source database/dump.sql"
+```
 
-## Notes on events
+Then start the app with `npm run dev`.
 
-- **Uploads** are held in memory until every check has passed (at most 5 photos of 5 MB per request),
-  so a rejected request never leaves a file on disk. If saving to the database fails, the written
-  files are removed again.
-- **Photos are public** to anyone who knows their random URL, because `<img>` tags cannot send a
-  token. This includes photos of temporarily deleted events.
-- **Scheduled events** are hidden from `GET /events`, also for their owner. Admins can see them.
-- **Local times that happen twice** (when clocks go back) use the first occurrence.
+### Other commands
 
-## Notes on the client
+| Command | What it does |
+|---|---|
+| `npm test` | Runs the tests (MySQL must be running; temporary rows are removed again) |
+| `npm run lint` | Runs ESLint |
+| `npm run check:login` | Demonstrates the single login in the terminal (the app must be running) |
+| `npm run zip` | Builds the submission zip from the last Git commit |
 
-- The browser sends its own time zone with every request, so events are shown in the zone of the
-  computer being used, not the zone saved with the account.
-- The published list is read when the page opens. An event whose time has just come appears on the
-  next page load or navigation, not while the page stays open.
+## Screenshots
+
+| | |
+|---|---|
+| Published events ![Published events](docs/screenshots/events.png) | Create event ![Create event](docs/screenshots/create-event.png) |
+| Logged out by another browser ![Session replaced](docs/screenshots/session-replaced.png) | Admin events ![Admin events](docs/screenshots/admin-events.png) |
+| Admin delete ![Admin delete](docs/screenshots/admin-delete.png) | Admin categories ![Admin categories](docs/screenshots/admin-categories.png) |
+
+Phone width: [mobile-events.png](docs/screenshots/mobile-events.png)
+
+## API
+
+All paths start with `/api`. Every route except login needs `Authorization: Bearer <token>`.
+
+| Method and path | Who | Purpose |
+|---|---|---|
+| `POST /auth/login` | everyone | Log in with `username` and `password` |
+| `POST /auth/logout` | logged in | End the current session |
+| `GET /auth/me` | logged in | Current user |
+| `GET /events?page=&limit=` | logged in | Published events, newest publish time first |
+| `POST /events` | logged in | Create an event (multipart, 1 to 5 `photos`) |
+| `DELETE /events/:id` | owner or admin | Temporary delete |
+| `GET /categories` | logged in | Nested category tree |
+| `GET /admin/events?status=&page=&limit=` | admin | `all`, `published`, `unpublished` or `deleted` |
+| `DELETE /admin/events/:id?mode=` | admin | `temporary` or `permanent` (required) |
+| `POST /admin/categories` | admin | Add a category: `name`, optional `parentId` |
+
+Success: `{ success: true, data, meta? }`. Error: `{ success: false, code, message, errors? }`, where
+`errors` holds one message per field.
+
+**Postman:** import `postman/collection.json` and run it from top to bottom. Login saves the tokens.
+For uploads, set Postman's working directory to this folder, or choose a photo yourself.
+
+## Folder guide
+
+```
+server/src/
+  config/       environment values, database connection, readable connection errors
+  models/       Sequelize tables and their relations
+  modules/      auth, categories, events: routes -> controller -> service -> repository
+  middlewares/  login check, role check, validation, upload, rate limit, errors
+  sockets/      tells a browser that its session was replaced
+  utils/        small helpers (time, image type, browser name, AppError)
+  container.js  creates and connects all classes
+server/scripts/ setup, seed and the single-login demo
+server/test/    tests (node:test)
+client/src/     api, context (login state), hooks, components, pages, utils
+database/       dump.sql        postman/  API collection
+```
+
+## Time zones
+
+- The database stores **UTC only**. The user enters a local time and a zone; the server converts them.
+- An event is published when `publishAt <= now`. The query checks this each time, so there is no cron
+  job and no stored status (`events.repository.js`).
+- Times are displayed in the zone from the `X-Timezone` header (the client sends the browser's zone),
+  else the user's saved zone, else UTC.
+- A local time skipped by daylight saving is rejected. A time that happens twice uses the first one.
+
+**See another time zone in Chrome:** press `F12`, open the DevTools menu (three dots) >
+**More tools** > **Sensors** > **Location**, choose for example *San Francisco*, then refresh the page
+with DevTools open. The same event now shows that city's local time.
+
+## Single login
+
+1. Login creates a random `sessionId`, saves it in `users.currentSessionId` and puts it in the JWT.
+2. Every request and socket connection compares the token's `sessionId` with the database.
+3. A new login first saves the new id, then the auth service emits "session replaced".
+4. The socket layer hears this, sends `session:replaced` with the browser name to the old session's
+   room and disconnects it. The old browser clears its token and shows the message on the login page.
+5. If the old browser missed the message, its next request gets `401 SESSION_REPLACED` and shows the
+   same message without the browser name.
+
+## SOLID and patterns
+
+Paths are inside `server/src/`.
+
+| Principle or pattern | Where |
+|---|---|
+| Single responsibility | `events.controller.js` (HTTP), `events.service.js` (rules), `events.repository.js` (queries) |
+| Open/closed | `modules/events/deleteStrategies.js`: a new kind of delete is a new class; the service does not change |
+| Liskov substitution | `TemporaryDelete` and `PermanentDelete` can replace each other: same `execute(event)` |
+| Interface segregation | `middlewares/authenticate.js` and `sockets/sessionSocket.js` use only `verifySession` of the auth service |
+| Dependency inversion | Services get repositories through the constructor; `test/authService.test.js` passes a fake one |
+| Dependency Injection | `container.js` is the only place that creates these classes |
+| Repository | `*.repository.js` in every module |
+| Service Layer | `*.service.js` in every module |
+| Strategy | `modules/events/deleteStrategies.js` |
+| Observer | `auth.service.js` emits, `sockets/sessionSocket.js` listens |
+
+## Assumptions
+
+- Scheduled events are hidden from everyone except admins, including their owner.
+- Admins can also create events and see the published list.
+- An old token gets `SESSION_ENDED` when nobody is logged in any more, and `SESSION_REPLACED` when
+  someone else is.
 - All tabs of one browser share one login.
-- On Node 20, `npm install` may print `EBADENGINE` warnings for helper packages of ESLint. Lint,
-  tests and build were run on Node 20.20 and work.
+- Category names ignore upper/lower case and accents ("Café" equals "cafe").
+- Categories cannot be edited or deleted, because the assignment does not ask for it.
+
+## Known limits
+
+- The login limiter counts in memory: a restart resets it, and several servers would not share it.
+- Safari was only simulated with its User-Agent, not tested in the real browser.
+- Photo URLs are random but public, because `<img>` cannot send a token. This includes photos of
+  temporarily deleted events.
+- Uploads are held in memory until validated (at most 25 MB per request).
+- An open event list does not refresh by itself. A newly published event appears on the next load.
+- Two admins adding the same category name at the very same moment could both succeed.
+- `npm audit` shows 2 moderate warnings from `uuid`, used by Sequelize 6. Do not run
+  `npm audit fix --force`: it would downgrade Sequelize to version 3.
+- On Node 20, `npm install` may print `EBADENGINE` warnings for helper packages of ESLint.
+
+## Manual checklist
+
+- [ ] Log in as `asha`: event cards show photos, category and local time with zone.
+- [ ] Refresh: still logged in. Open `/admin/events`: sent back to the event list.
+- [ ] Log in as `asha` in a second browser: the first one goes to login at once and names the browser.
+- [ ] Log in again in the first browser: now the second one is logged out.
+- [ ] Enter a wrong password 6 times: the last answer says "Too many failed login attempts".
+- [ ] Create an event without photos: the error is beside Photos and your values stay.
+- [ ] Create an event with a past time: it is in the list immediately.
+- [ ] Create one 2 minutes ahead: "Event scheduled..."; after 2 minutes, refresh the list to see it.
+- [ ] Choose zone `America/New_York` and 8 March 2026, 02:30: "This time does not exist".
+- [ ] Delete your own event. Events of others have no Delete button.
+- [ ] Log in as `admin`: filter by status, change page, refresh, press Back.
+- [ ] Delete an event as Temporary: find it under status "deleted". Delete it again as Permanent.
+- [ ] Add a root category and a child. Add `sports` as a root: "already exists".

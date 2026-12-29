@@ -1,7 +1,7 @@
 import { DateTime, IANAZone } from 'luxon';
 import { AppError } from './AppError.js';
 
-export const LOCAL_TIME_FORMAT = "yyyy-MM-dd'T'HH:mm";
+const LOCAL_TIME_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
 /** Only names such as "Asia/Kolkata" or "UTC". Fixed offsets like "+05:30" ignore DST. */
 export function isValidTimezone(timezone) {

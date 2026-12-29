@@ -8,7 +8,7 @@ export const SESSION_ERROR_CODES = [
   'SESSION_REPLACED',
 ];
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(code, message, errors = {}) {
     super(message);
     this.code = code;

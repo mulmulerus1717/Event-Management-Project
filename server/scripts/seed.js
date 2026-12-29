@@ -37,9 +37,9 @@ const EVENTS = [
   { title: 'Open Source Day', category: 'Programming', user: 'asha', days: -20, photos: 1 },
   { title: 'Tech Career Fair', category: 'Technology', user: 'john', days: -30, photos: 1 },
   { title: 'Cancelled Concert', category: 'Concerts', user: 'john', days: -4, photos: 1, deleted: true },
-  { title: 'Node.js Conference', category: 'JavaScript', user: 'asha', days: 7, photos: 1 },
-  { title: 'Summer Music Festival', category: 'Music', user: 'john', days: 30, photos: 2 },
-  // Far away, so an old database dump still contains an unpublished event.
+  // More than a year away, so they are still unpublished when database/dump.sql gets old.
+  { title: 'Node.js Conference', category: 'JavaScript', user: 'asha', days: 400, photos: 1 },
+  { title: 'Summer Music Festival', category: 'Music', user: 'john', days: 500, photos: 2 },
   { title: 'Future Sports Gala', category: 'Sports', user: 'asha', days: 3650, photos: 1 },
 ];
 

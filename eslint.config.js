@@ -6,7 +6,7 @@ export default [
   { ignores: ['**/dist/**', '**/node_modules/**'] },
   js.configs.recommended,
   {
-    files: ['server/**/*.js', '*.js', 'client/vite.config.js'],
+    files: ['server/**/*.js', 'scripts/*.js', '*.js', 'client/vite.config.js'],
     languageOptions: { globals: globals.node },
   },
   {
