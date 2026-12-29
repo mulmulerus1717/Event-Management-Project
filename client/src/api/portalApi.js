@@ -14,7 +14,21 @@ export const getEventsAfter = (after) =>
 export const createEvent = (form) => request('POST', '/events', { form });
 export const deleteOwnEvent = (id) => request('DELETE', `/events/${id}`);
 
+export const EVENT_STATUSES = ['all', 'published', 'unpublished', 'deleted'];
+export const ADMIN_PAGE_SIZE = 10;
+
 export const getAdminEvents = ({ page, status }) =>
-  request('GET', `/admin/events?page=${page}&limit=10&status=${status}`);
+  request('GET', `/admin/events?page=${page}&limit=${ADMIN_PAGE_SIZE}&status=${status}`);
+
+/** { all: 34, published: 30, ... }. Every list answer has its total, so one row is enough. */
+export async function getEventCounts() {
+  const totals = await Promise.all(
+    EVENT_STATUSES.map(async (status) => {
+      const { meta } = await request('GET', `/admin/events?limit=1&status=${status}`);
+      return [status, meta.total];
+    }),
+  );
+  return Object.fromEntries(totals);
+}
 export const deleteEventAsAdmin = (id, mode) =>
   request('DELETE', `/admin/events/${id}?mode=${mode}`);

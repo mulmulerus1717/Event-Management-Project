@@ -28,43 +28,47 @@ export function LoginPage() {
 
   const fieldErrors = error?.errors ?? {};
   return (
-    <main className="narrow">
-      <h1>Event Management Portal</h1>
-      {notice && (
-        <p className="notice notice-warning" role="alert">
-          {notice}
-        </p>
-      )}
-      <form className="panel" onSubmit={handleSubmit}>
-        <h2>Log in</h2>
-        <FormField label="Username" error={fieldErrors.username}>
-          {(field) => (
-            <input
-              {...field}
-              autoComplete="username"
-              required
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-            />
+    <main className="login">
+      <div className="login-card">
+        <h1 className="brand">Event Portal</h1>
+        <div className="login-body">
+          {notice && (
+            <p className="notice notice-warning" role="alert">
+              {notice}
+            </p>
           )}
-        </FormField>
-        <FormField label="Password" error={fieldErrors.password}>
-          {(field) => (
-            <input
-              {...field}
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          )}
-        </FormField>
-        <ErrorMessage error={error} />
-        <button className="button button-primary" disabled={submitting}>
-          {submitting ? 'Logging in…' : 'Log in'}
-        </button>
-      </form>
+          <form onSubmit={handleSubmit}>
+            <h2>Log in</h2>
+            <FormField label="Username" error={fieldErrors.username}>
+              {(field) => (
+                <input
+                  {...field}
+                  autoComplete="username"
+                  required
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                />
+              )}
+            </FormField>
+            <FormField label="Password" error={fieldErrors.password}>
+              {(field) => (
+                <input
+                  {...field}
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              )}
+            </FormField>
+            <ErrorMessage error={error} />
+            <button className="button button-primary" disabled={submitting}>
+              {submitting ? 'Logging in…' : 'Log in'}
+            </button>
+          </form>
+        </div>
+      </div>
     </main>
   );
 }

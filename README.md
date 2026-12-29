@@ -222,7 +222,7 @@ Paths are inside `server/src/`.
 - [ ] Create one 2 minutes ahead: "Event scheduled..."; after 2 minutes, refresh the list to see it.
 - [ ] Choose zone `America/New_York` and 8 March 2026, 02:30: "This time does not exist".
 - [ ] Delete your own event. Events of others have no Delete button.
-- [ ] Log in as `admin`: filter by status, change page, refresh, press Back.
+- [ ] Log in as `admin`: check the four counts, switch status tabs, change page, refresh, press Back.
 - [ ] Delete an event as Temporary: find it under status "deleted". Delete it again as Permanent.
 - [ ] Collapse and expand a category. Add a root category and a child. Add `sports` as a root:
       "already exists".

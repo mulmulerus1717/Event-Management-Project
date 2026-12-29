@@ -1,16 +1,26 @@
 import { useState } from 'react';
-import { deleteEventAsAdmin, getAdminEvents } from '../api/portalApi.js';
+import { Link } from 'react-router';
+import {
+  ADMIN_PAGE_SIZE,
+  deleteEventAsAdmin,
+  EVENT_STATUSES,
+  getAdminEvents,
+  getEventCounts,
+} from '../api/portalApi.js';
+import { CreateEventLink } from '../components/CreateEventLink.jsx';
 import { DeleteEventDialog } from '../components/DeleteEventDialog.jsx';
-import { FormField } from '../components/FormField.jsx';
+import { EventCounts } from '../components/EventCounts.jsx';
+import { Icon } from '../components/Icon.jsx';
 import { EmptyMessage, ErrorMessage, Loading, SuccessMessage } from '../components/Messages.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { Pagination } from '../components/Pagination.jsx';
 import { useEventList } from '../hooks/useEventList.js';
+import { useLoad } from '../hooks/useLoad.js';
 import { formatPublishTime } from '../utils/time.js';
 
-const STATUSES = ['all', 'published', 'unpublished', 'deleted'];
-
 export function AdminEventsPage() {
-  const list = useEventList(getAdminEvents, STATUSES);
+  const list = useEventList(getAdminEvents, EVENT_STATUSES);
+  const counts = useLoad(getEventCounts);
   const [eventToDelete, setEventToDelete] = useState(null);
   const [success, setSuccess] = useState('');
 
@@ -20,36 +30,37 @@ export function AdminEventsPage() {
     setSuccess(`"${eventToDelete.title}" was ${how} deleted.`);
     setEventToDelete(null);
     list.reload();
+    counts.reload();
   }
 
   return (
     <>
-      <h1>Manage events</h1>
-      <div className="filter">
-        <FormField label="Status">
-          {(field) => (
-            <select {...field} value={list.status} onChange={(e) => list.setStatus(e.target.value)}>
-              {STATUSES.map((status) => (
-                <option key={status}>{status}</option>
-              ))}
-            </select>
+      <PageHeader title="Manage events">
+        <CreateEventLink />
+      </PageHeader>
+      <div className="page-body">
+        <EventCounts counts={counts.response} />
+        <SuccessMessage text={success} onChange={setSuccess} floating />
+        <StatusTabs current={list.status} />
+        <div className="tab-panel">
+          {list.loading ? (
+            <Loading />
+          ) : list.error ? (
+            <ErrorMessage error={list.error} onRetry={list.reload} />
+          ) : list.events.length === 0 ? (
+            <EmptyMessage>No events with this status.</EmptyMessage>
+          ) : (
+            <>
+              <EventTable
+                events={list.events}
+                firstNumber={(list.page - 1) * ADMIN_PAGE_SIZE + 1}
+                onDelete={setEventToDelete}
+              />
+              <Pagination page={list.page} lastPage={list.lastPage} onChange={list.setPage} />
+            </>
           )}
-        </FormField>
+        </div>
       </div>
-      <SuccessMessage text={success} onChange={setSuccess} floating />
-      {list.loading ? (
-        <Loading />
-      ) : list.error ? (
-        <ErrorMessage error={list.error} onRetry={list.reload} />
-      ) : list.events.length === 0 ? (
-        <EmptyMessage>No events with this status.</EmptyMessage>
-      ) : (
-        <>
-          <p className="muted">{list.total} event(s)</p>
-          <EventTable events={list.events} onDelete={setEventToDelete} />
-          <Pagination page={list.page} lastPage={list.lastPage} onChange={list.setPage} />
-        </>
-      )}
       {eventToDelete && (
         <DeleteEventDialog
           askMode
@@ -62,13 +73,31 @@ export function AdminEventsPage() {
   );
 }
 
+/** Links, because the status lives in the URL. A new status starts at page 1. */
+function StatusTabs({ current }) {
+  return (
+    <nav className="tabs" aria-label="Event status">
+      {EVENT_STATUSES.map((status) => (
+        <Link
+          key={status}
+          to={`?status=${status}`}
+          aria-current={status === current ? 'page' : undefined}
+        >
+          {status}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 // data-label shows the column name beside each value on small screens (see styles.css).
-function EventTable({ events, onDelete }) {
+function EventTable({ events, firstNumber, onDelete }) {
   return (
     <table>
       <thead>
         <tr>
-          <th>Event</th>
+          <th>#</th>
+          <th>Event name</th>
           <th>User</th>
           <th>Photos</th>
           <th>Publish time</th>
@@ -77,9 +106,10 @@ function EventTable({ events, onDelete }) {
         </tr>
       </thead>
       <tbody>
-        {events.map((event) => (
+        {events.map((event, index) => (
           <tr key={event.id}>
-            <td data-label="Event">
+            <td data-label="#">{firstNumber + index}</td>
+            <td data-label="Event name">
               <div>
                 <strong>{event.title}</strong>
                 <br />
@@ -95,8 +125,13 @@ function EventTable({ events, onDelete }) {
             </td>
             <td data-label="Photos">
               <div className="thumbnails">
-                {event.media.map((photo, index) => (
-                  <img key={photo.id} loading="lazy" src={photo.url} alt={`${event.title}, photo ${index + 1}`} />
+                {event.media.map((photo, photoIndex) => (
+                  <img
+                    key={photo.id}
+                    loading="lazy"
+                    src={photo.url}
+                    alt={`${event.title}, photo ${photoIndex + 1}`}
+                  />
                 ))}
               </div>
             </td>
@@ -109,11 +144,12 @@ function EventTable({ events, onDelete }) {
             <td data-label="Action">
               <button
                 type="button"
-                className="button button-small button-danger"
+                className="icon-button"
                 aria-label={`Delete ${event.title}`}
+                title="Delete"
                 onClick={() => onDelete(event)}
               >
-                Delete
+                <Icon name="trash" />
               </button>
             </td>
           </tr>

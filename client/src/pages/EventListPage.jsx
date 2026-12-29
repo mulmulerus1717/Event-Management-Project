@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { deleteOwnEvent } from '../api/portalApi.js';
+import { CreateEventLink } from '../components/CreateEventLink.jsx';
 import { DeleteEventDialog } from '../components/DeleteEventDialog.jsx';
 import { EventCard } from '../components/EventCard.jsx';
 import { EventDetailsDialog } from '../components/EventDetailsDialog.jsx';
 import { EmptyMessage, ErrorMessage, SuccessMessage } from '../components/Messages.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { SkeletonCards } from '../components/SkeletonCards.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useInfiniteEvents } from '../hooks/useInfiniteEvents.js';
@@ -26,21 +28,25 @@ export function EventListPage() {
 
   return (
     <>
-      <h1>Published events</h1>
-      <SuccessMessage text={success} onChange={setSuccess} floating />
-      <div className="card-grid">
-        {events.map((event) => (
-          <EventCard
-            key={event.id}
-            event={event}
-            onOpen={() => setOpenEvent(event)}
-            onDelete={event.user.id === user.id ? () => setEventToDelete(event) : undefined}
-          />
-        ))}
-        {status === 'loading' && <SkeletonCards count={events.length === 0 ? 6 : 3} />}
-      </div>
-      <div ref={endOfListRef} className="list-end">
-        <EndOfList status={status} error={error} isEmpty={events.length === 0} onLoadMore={loadMore} />
+      <PageHeader title="Published events">
+        <CreateEventLink />
+      </PageHeader>
+      <div className="page-body">
+        <SuccessMessage text={success} onChange={setSuccess} floating />
+        <div className="card-grid">
+          {events.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              onOpen={() => setOpenEvent(event)}
+              onDelete={event.user.id === user.id ? () => setEventToDelete(event) : undefined}
+            />
+          ))}
+          {status === 'loading' && <SkeletonCards count={events.length === 0 ? 6 : 3} />}
+        </div>
+        <div ref={endOfListRef} className="list-end">
+          <EndOfList status={status} error={error} isEmpty={events.length === 0} onLoadMore={loadMore} />
+        </div>
       </div>
       {openEvent && <EventDetailsDialog event={openEvent} onClose={() => setOpenEvent(null)} />}
       {eventToDelete && (

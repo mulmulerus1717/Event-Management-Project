@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createEvent, getCategories } from '../api/portalApi.js';
 import { FormField } from '../components/FormField.jsx';
 import { ErrorMessage, SuccessMessage } from '../components/Messages.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { PhotoPicker } from '../components/PhotoPicker.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { flattenCategories } from '../utils/categories.js';
@@ -67,56 +68,58 @@ export function CreateEventPage() {
   }
 
   return (
-    <div className="medium">
-      <h1>Create event</h1>
-      {categories.error && <ErrorMessage error={categories.error} onRetry={categories.reload} />}
-      <form ref={formRef} className="panel" onSubmit={handleSubmit}>
-        <FormField label="Title" error={errors.title}>
-          {(field) => <input {...field} {...bind('title')} maxLength={150} required />}
-        </FormField>
-        <FormField label="Description" error={errors.description}>
-          {(field) => (
-            <textarea {...field} {...bind('description')} rows={4} maxLength={5000} required />
-          )}
-        </FormField>
-        <FormField label="Category" error={errors.categoryId}>
-          {(field) => (
-            <select {...field} {...bind('categoryId')} required>
-              <option value="">{categories.loading ? 'Loading…' : 'Choose a category'}</option>
-              {flattenCategories(categories.response?.data ?? []).map(({ id, path }) => (
-                <option key={id} value={id}>
-                  {path}
-                </option>
-              ))}
-            </select>
-          )}
-        </FormField>
-        <div className="field-row">
-          <FormField
-            label="Publish time"
-            hint={`Local time in ${values.timezone}. A past time publishes immediately.`}
-            error={errors.publishAt}
-          >
-            {(field) => <input {...field} {...bind('publishAt')} type="datetime-local" required />}
+    <>
+      <PageHeader title="Create event" />
+      <div className="page-body medium">
+        {categories.error && <ErrorMessage error={categories.error} onRetry={categories.reload} />}
+        <form ref={formRef} className="panel" onSubmit={handleSubmit}>
+          <FormField label="Title" error={errors.title}>
+            {(field) => <input {...field} {...bind('title')} maxLength={150} required />}
           </FormField>
-          <FormField label="Time zone" error={errors.timezone}>
+          <FormField label="Description" error={errors.description}>
             {(field) => (
-              <select {...field} {...bind('timezone')}>
-                {timezones.map((zone) => (
-                  <option key={zone}>{zone}</option>
+              <textarea {...field} {...bind('description')} rows={4} maxLength={5000} required />
+            )}
+          </FormField>
+          <FormField label="Category" error={errors.categoryId}>
+            {(field) => (
+              <select {...field} {...bind('categoryId')} required>
+                <option value="">{categories.loading ? 'Loading…' : 'Choose a category'}</option>
+                {flattenCategories(categories.response?.data ?? []).map(({ id, path }) => (
+                  <option key={id} value={id}>
+                    {path}
+                  </option>
                 ))}
               </select>
             )}
           </FormField>
-        </div>
-        <PhotoPicker photos={photos} error={errors.photos} onChange={handlePhotosChange} />
-        <ErrorMessage error={formError} />
-        <SuccessMessage text={success} onChange={setSuccess} />
-        <button className="button button-primary" disabled={saving}>
-          {saving ? 'Saving…' : 'Create event'}
-        </button>
-      </form>
-    </div>
+          <div className="field-row">
+            <FormField
+              label="Publish time"
+              hint={`Local time in ${values.timezone}. A past time publishes immediately.`}
+              error={errors.publishAt}
+            >
+              {(field) => <input {...field} {...bind('publishAt')} type="datetime-local" required />}
+            </FormField>
+            <FormField label="Time zone" error={errors.timezone}>
+              {(field) => (
+                <select {...field} {...bind('timezone')}>
+                  {timezones.map((zone) => (
+                    <option key={zone}>{zone}</option>
+                  ))}
+                </select>
+              )}
+            </FormField>
+          </div>
+          <PhotoPicker photos={photos} error={errors.photos} onChange={handlePhotosChange} />
+          <ErrorMessage error={formError} />
+          <SuccessMessage text={success} onChange={setSuccess} />
+          <button className="button button-primary" disabled={saving}>
+            {saving ? 'Saving…' : 'Create event'}
+          </button>
+        </form>
+      </div>
+    </>
   );
 }
 

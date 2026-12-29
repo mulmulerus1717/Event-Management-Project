@@ -23,14 +23,11 @@ export function useEventList(fetchPage, statuses) {
     events: response?.data,
     page,
     lastPage,
-    total: response?.meta.total,
     status,
     error,
     loading: loading || isPastEnd,
     reload,
     setPage: (next) => setParams((current) => withValue(current, 'page', next)),
-    // A new filter starts at page 1.
-    setStatus: (next) => setParams({ status: next }),
   };
 }
 
