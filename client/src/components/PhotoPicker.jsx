@@ -53,7 +53,12 @@ function PhotoPreview({ file, onRemove }) {
   return (
     <li>
       {url && <img src={url} alt={file.name} />}
-      <button type="button" className="button" aria-label={`Remove ${file.name}`} onClick={onRemove}>
+      <button
+        type="button"
+        className="button button-small"
+        aria-label={`Remove ${file.name}`}
+        onClick={onRemove}
+      >
         Remove
       </button>
     </li>

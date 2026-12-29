@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { deleteOwnEvent } from '../api/portalApi.js';
 import { DeleteEventDialog } from '../components/DeleteEventDialog.jsx';
 import { EventCard } from '../components/EventCard.jsx';
+import { EventDetailsDialog } from '../components/EventDetailsDialog.jsx';
 import { EmptyMessage, ErrorMessage, SuccessMessage } from '../components/Messages.jsx';
 import { SkeletonCards } from '../components/SkeletonCards.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -12,6 +13,7 @@ export function EventListPage() {
   const { user } = useAuth();
   const { events, status, error, loadMore, removeEvent } = useInfiniteEvents();
   const endOfListRef = useOnVisible(loadMore, status === 'ready');
+  const [openEvent, setOpenEvent] = useState(null);
   const [eventToDelete, setEventToDelete] = useState(null);
   const [success, setSuccess] = useState('');
 
@@ -25,12 +27,13 @@ export function EventListPage() {
   return (
     <>
       <h1>Published events</h1>
-      <SuccessMessage text={success} />
+      <SuccessMessage text={success} onChange={setSuccess} floating />
       <div className="card-grid">
         {events.map((event) => (
           <EventCard
             key={event.id}
             event={event}
+            onOpen={() => setOpenEvent(event)}
             onDelete={event.user.id === user.id ? () => setEventToDelete(event) : undefined}
           />
         ))}
@@ -39,6 +42,7 @@ export function EventListPage() {
       <div ref={endOfListRef} className="list-end">
         <EndOfList status={status} error={error} isEmpty={events.length === 0} onLoadMore={loadMore} />
       </div>
+      {openEvent && <EventDetailsDialog event={openEvent} onClose={() => setOpenEvent(null)} />}
       {eventToDelete && (
         <DeleteEventDialog
           event={eventToDelete}

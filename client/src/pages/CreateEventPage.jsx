@@ -69,7 +69,6 @@ export function CreateEventPage() {
   return (
     <div className="medium">
       <h1>Create event</h1>
-      <SuccessMessage text={success} />
       {categories.error && <ErrorMessage error={categories.error} onRetry={categories.reload} />}
       <form ref={formRef} className="panel" onSubmit={handleSubmit}>
         <FormField label="Title" error={errors.title}>
@@ -112,6 +111,7 @@ export function CreateEventPage() {
         </div>
         <PhotoPicker photos={photos} error={errors.photos} onChange={handlePhotosChange} />
         <ErrorMessage error={formError} />
+        <SuccessMessage text={success} onChange={setSuccess} />
         <button className="button button-primary" disabled={saving}>
           {saving ? 'Saving…' : 'Create event'}
         </button>

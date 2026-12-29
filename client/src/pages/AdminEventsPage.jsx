@@ -36,7 +36,7 @@ export function AdminEventsPage() {
           )}
         </FormField>
       </div>
-      <SuccessMessage text={success} />
+      <SuccessMessage text={success} onChange={setSuccess} floating />
       {list.loading ? (
         <Loading />
       ) : list.error ? (
@@ -109,7 +109,7 @@ function EventTable({ events, onDelete }) {
             <td data-label="Action">
               <button
                 type="button"
-                className="button button-danger"
+                className="button button-small button-danger"
                 aria-label={`Delete ${event.title}`}
                 onClick={() => onDelete(event)}
               >
