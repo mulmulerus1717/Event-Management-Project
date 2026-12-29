@@ -20,10 +20,10 @@ npm run dev
 ### Option B: with your own MySQL 8
 
 ```bash
-cp server/.env.example server/.env
+node server/scripts/createEnv.js
 ```
 
-Edit the `DB_*` values in `server/.env` (see the table), then:
+This creates `server/.env` with a random `JWT_SECRET`. Edit its `DB_*` values (see the table), then:
 
 ```bash
 npm run setup
@@ -37,6 +37,7 @@ Open **http://localhost:5273**. The API runs at http://localhost:4000/api.
 | `DB_PORT` | **3307** | normally **3306** |
 | `DB_USER` | `root` | your MySQL user |
 | `DB_PASSWORD` | `portal_root` | your MySQL password |
+| `DB_NAME` | `event_portal` | any name; setup creates it |
 
 > `npm run setup` installs packages, creates `server/.env` and the database if they are missing, and
 > **resets this app's tables** (`users`, `categories`, `events`, `event_media`) to the demo data.
