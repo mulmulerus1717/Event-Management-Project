@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.log
+*.zip
+
+# Only the seed images are committed; real uploads stay local.
+server/uploads/*
+!server/uploads/sample-*.png

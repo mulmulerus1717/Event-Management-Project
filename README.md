@@ -1,0 +1,59 @@
+# Event Management Portal
+
+Express + MySQL API with a React client. (The full README is completed in Phase 6.)
+
+## Requirements
+
+- Node.js 20.19 or newer
+- MySQL 8, either through Docker or installed locally
+
+## Setup
+
+### Option A: with Docker
+
+```bash
+docker compose up -d --wait
+npm run setup
+npm run dev
+```
+
+### Option B: with your own MySQL 8
+
+```bash
+cp server/.env.example server/.env
+```
+
+Edit the `DB_*` values in `server/.env`, then:
+
+```bash
+npm run setup
+npm run dev
+```
+
+### Which database values go in `server/.env`?
+
+| Value | Docker | Local MySQL |
+|---|---|---|
+| `DB_PORT` | **3307** (the default) | normally **3306** |
+| `DB_USER` | `root` | your MySQL user |
+| `DB_PASSWORD` | `portal_root` | your MySQL password |
+
+`npm run setup` creates `server/.env` when it is missing and creates the database when it is
+missing. **It resets this app's tables** (`users`, `categories`, `events`, `event_media`) every
+time. Other tables are not touched.
+
+- Client: http://localhost:5173
+- API: http://localhost:4000/api
+
+## Demo logins
+
+| Username | Password | Role | Time zone |
+|---|---|---|---|
+| admin | Admin@123 | admin | UTC |
+| asha | User@123 | user | Asia/Kolkata |
+| john | User@123 | user | America/New_York |
+
+## Assumptions and limits
+
+- The login rate limiter keeps its counts in memory, so they reset when the server restarts.
+- The Safari login flow is tested with a simulated Safari User-Agent, not on a real Safari.
