@@ -9,6 +9,7 @@ import {
   createAdminCategoriesRoutes,
   createCategoriesRoutes,
 } from './modules/categories/categories.routes.js';
+import { createAdminEventsRoutes, createEventsRoutes } from './modules/events/events.routes.js';
 
 export function createApp(container) {
   const app = express();
@@ -22,10 +23,12 @@ export function createApp(container) {
 
   app.use('/api/auth', createAuthRoutes(container));
   app.use('/api/categories', createCategoriesRoutes(container));
+  app.use('/api/events', createEventsRoutes(container));
 
   // One guard for everything under /admin, so a new admin route cannot forget it.
   app.use('/api/admin', container.authenticate, authorize('admin'));
   app.use('/api/admin/categories', createAdminCategoriesRoutes(container));
+  app.use('/api/admin/events', createAdminEventsRoutes(container));
 
   app.use(notFound);
   app.use(errorHandler);

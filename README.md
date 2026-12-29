@@ -75,3 +75,13 @@ temporary user that is removed afterwards.
   ("Café" and "cafe" count as the same name).
 - Duplicates are checked in the service, just before the insert. Two admins adding the same name at
   the very same moment could therefore both succeed.
+
+## Notes on events
+
+- **Uploads** are held in memory until every check has passed (at most 5 photos of 5 MB per request),
+  so a rejected request never leaves a file on disk. If saving to the database fails, the written
+  files are removed again.
+- **Photos are public** to anyone who knows their random URL, because `<img>` tags cannot send a
+  token. This includes photos of temporarily deleted events.
+- **Scheduled events** are hidden from `GET /events`, also for their owner. Admins can see them.
+- **Local times that happen twice** (when clocks go back) use the first occurrence.
