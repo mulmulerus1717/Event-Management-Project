@@ -2,8 +2,13 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env, uploadsDir } from './config/env.js';
+import { authorize } from './middlewares/authorize.js';
 import { errorHandler, notFound } from './middlewares/errorHandler.js';
 import { createAuthRoutes } from './modules/auth/auth.routes.js';
+import {
+  createAdminCategoriesRoutes,
+  createCategoriesRoutes,
+} from './modules/categories/categories.routes.js';
 
 export function createApp(container) {
   const app = express();
@@ -16,6 +21,11 @@ export function createApp(container) {
   app.use('/uploads', express.static(uploadsDir));
 
   app.use('/api/auth', createAuthRoutes(container));
+  app.use('/api/categories', createCategoriesRoutes(container));
+
+  // One guard for everything under /admin, so a new admin route cannot forget it.
+  app.use('/api/admin', container.authenticate, authorize('admin'));
+  app.use('/api/admin/categories', createAdminCategoriesRoutes(container));
 
   app.use(notFound);
   app.use(errorHandler);

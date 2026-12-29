@@ -68,3 +68,10 @@ Then it repeats this the other way round.
 
 `npm test` needs MySQL running, because the login flow is tested against the real database with a
 temporary user that is removed afterwards.
+
+## Notes on categories
+
+- Names are compared by MySQL's default collation, which ignores upper/lower case and accents
+  ("Café" and "cafe" count as the same name).
+- Duplicates are checked in the service, just before the insert. Two admins adding the same name at
+  the very same moment could therefore both succeed.
