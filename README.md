@@ -106,6 +106,7 @@ All paths start with `/api`. Every route except login needs `Authorization: Bear
 | `POST /auth/logout` | logged in | End the current session |
 | `GET /auth/me` | logged in | Current user |
 | `GET /events?page=&limit=` | logged in | Published events, newest publish time first |
+| `GET /events?after=&limit=` | logged in | The same list, but only the events after a given one |
 | `POST /events` | logged in | Create an event (multipart, 1 to 5 `photos`) |
 | `DELETE /events/:id` | owner or admin | Temporary delete |
 | `GET /categories` | logged in | Nested category tree |
@@ -115,6 +116,10 @@ All paths start with `/api`. Every route except login needs `Authorization: Bear
 
 Success: `{ success: true, data, meta? }`. Error: `{ success: false, code, message, errors? }`, where
 `errors` holds one message per field.
+
+**`after`** is `<publishAtUtc>_<id>` of the last event you received, e.g. `2026-01-15T05:00:00.000Z_12`,
+and `meta.total` then counts only the events still to come. It exists because page numbers shift when
+someone deletes or publishes an event while you scroll, which would skip or repeat events.
 
 **Postman:** import `postman/collection.json` and run it from top to bottom. Login saves the tokens.
 For uploads, set Postman's working directory to this folder, or choose a photo yourself.
@@ -193,7 +198,8 @@ Paths are inside `server/src/`.
 - Photo URLs are random but public, because `<img>` cannot send a token. This includes photos of
   temporarily deleted events.
 - Uploads are held in memory until validated (at most 25 MB per request).
-- An open event list does not refresh by itself. A newly published event appears on the next load.
+- An open event list does not refresh by itself. An event published while you scroll appears if you have
+  not passed its place yet, otherwise on the next refresh.
 - Two admins adding the same category name at the very same moment could both succeed.
 - `npm audit` shows 2 moderate warnings from `uuid`, used by Sequelize 6. Do not run
   `npm audit fix --force`: it would downgrade Sequelize to version 3.

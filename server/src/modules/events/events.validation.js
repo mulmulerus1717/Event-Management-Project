@@ -44,7 +44,22 @@ export const createEventSchemas = {
     .refine((photos) => photos.every(isRealImage), 'Only real JPEG, PNG or WebP images are allowed'),
 };
 
-export const listEventsSchemas = { query: z.object(pagination) };
+const INVALID_AFTER = 'After must be "<publishAtUtc>_<id>" of the last event you received';
+
+/** "2026-01-15T05:00:00.000Z_12" -> { publishAt: Date, id: 12 } */
+const afterEvent = z.string({ error: INVALID_AFTER }).transform((value, context) => {
+  const [, time, eventId] = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)_([1-9]\d{0,9})$/.exec(value) ?? [];
+  const publishAt = new Date(time);
+  if (Number.isNaN(publishAt.getTime())) {
+    context.addIssue({ code: 'custom', message: INVALID_AFTER });
+    return z.NEVER;
+  }
+  return { publishAt, id: Number(eventId) };
+});
+
+export const listEventsSchemas = {
+  query: z.object({ ...pagination, after: afterEvent.optional() }),
+};
 
 export const listAdminEventsSchemas = {
   query: z.object({

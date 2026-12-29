@@ -8,7 +8,9 @@ export const getCategories = () => request('GET', '/categories');
 export const createCategory = (category) =>
   request('POST', '/admin/categories', { json: category });
 
-export const getEvents = ({ page }) => request('GET', `/events?page=${page}&limit=9`);
+/** The 12 events that follow "after" ("<publishAtUtc>_<id>"), or the newest 12. */
+export const getEventsAfter = (after) =>
+  request('GET', `/events?limit=12${after ? `&after=${encodeURIComponent(after)}` : ''}`);
 export const createEvent = (form) => request('POST', '/events', { form });
 export const deleteOwnEvent = (id) => request('DELETE', `/events/${id}`);
 

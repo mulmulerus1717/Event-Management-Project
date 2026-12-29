@@ -10,10 +10,12 @@ export class EventsService {
     this.deleteStrategies = deleteStrategies;
   }
 
-  async list({ status, page, limit, timezone }) {
+  async list({ status, page, limit, after, timezone }) {
     // One "now" for the query and the status labels, so they can never disagree.
     const now = new Date();
-    const { rows, count } = await this.eventsRepository.findPage({ status, now, page, limit });
+    const { rows, count } = await this.eventsRepository.findPage({
+      status, now, page, limit, after,
+    });
     return {
       events: rows.map((event) => toEventResponse(event, { timezone, now })),
       meta: { page, limit, total: count, totalPages: Math.ceil(count / limit) },

@@ -1,49 +1,44 @@
 import { useState } from 'react';
-import { deleteOwnEvent, getEvents } from '../api/portalApi.js';
+import { deleteOwnEvent } from '../api/portalApi.js';
 import { DeleteEventDialog } from '../components/DeleteEventDialog.jsx';
 import { EventCard } from '../components/EventCard.jsx';
-import { EmptyMessage, ErrorMessage, Loading, SuccessMessage } from '../components/Messages.jsx';
-import { Pagination } from '../components/Pagination.jsx';
+import { EmptyMessage, ErrorMessage, SuccessMessage } from '../components/Messages.jsx';
+import { SkeletonCards } from '../components/SkeletonCards.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useEventList } from '../hooks/useEventList.js';
+import { useInfiniteEvents } from '../hooks/useInfiniteEvents.js';
+import { useOnVisible } from '../hooks/useOnVisible.js';
 
 export function EventListPage() {
   const { user } = useAuth();
-  const { events, page, lastPage, error, loading, reload, setPage } = useEventList(getEvents);
+  const { events, status, error, loadMore, removeEvent } = useInfiniteEvents();
+  const endOfListRef = useOnVisible(loadMore, status === 'ready');
   const [eventToDelete, setEventToDelete] = useState(null);
   const [success, setSuccess] = useState('');
 
   async function handleDelete() {
     await deleteOwnEvent(eventToDelete.id);
     setSuccess(`"${eventToDelete.title}" was deleted.`);
+    removeEvent(eventToDelete.id);
     setEventToDelete(null);
-    reload();
   }
 
   return (
     <>
       <h1>Published events</h1>
       <SuccessMessage text={success} />
-      {loading ? (
-        <Loading />
-      ) : error ? (
-        <ErrorMessage error={error} onRetry={reload} />
-      ) : events.length === 0 ? (
-        <EmptyMessage>No events have been published yet.</EmptyMessage>
-      ) : (
-        <>
-          <div className="card-grid">
-            {events.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                onDelete={event.user.id === user.id ? () => setEventToDelete(event) : undefined}
-              />
-            ))}
-          </div>
-          <Pagination page={page} lastPage={lastPage} onChange={setPage} />
-        </>
-      )}
+      <div className="card-grid">
+        {events.map((event) => (
+          <EventCard
+            key={event.id}
+            event={event}
+            onDelete={event.user.id === user.id ? () => setEventToDelete(event) : undefined}
+          />
+        ))}
+        {status === 'loading' && <SkeletonCards count={events.length === 0 ? 6 : 3} />}
+      </div>
+      <div ref={endOfListRef} className="list-end">
+        <EndOfList status={status} error={error} isEmpty={events.length === 0} onLoadMore={loadMore} />
+      </div>
       {eventToDelete && (
         <DeleteEventDialog
           event={eventToDelete}
@@ -52,5 +47,25 @@ export function EventListPage() {
         />
       )}
     </>
+  );
+}
+
+function EndOfList({ status, error, isEmpty, onLoadMore }) {
+  if (status === 'error') return <ErrorMessage error={error} onRetry={onLoadMore} />;
+  if (status === 'done') {
+    return isEmpty ? (
+      <EmptyMessage>No events have been published yet.</EmptyMessage>
+    ) : (
+      <p className="message" role="status">
+        You&apos;re all caught up.
+      </p>
+    );
+  }
+  // Scrolling loads more by itself; the button is there for keyboards and as a fallback.
+  // It stays on the page while loading, so it does not lose the keyboard focus.
+  return (
+    <button type="button" className="button" aria-disabled={status === 'loading'} onClick={onLoadMore}>
+      {status === 'loading' ? 'Loading events…' : 'Load more'}
+    </button>
   );
 }

@@ -4,11 +4,11 @@ export function EventCard({ event, onDelete }) {
   const [cover, ...others] = event.media;
   return (
     <article className="card">
-      <img className="cover" src={cover.url} alt={`${event.title}, photo 1`} />
+      <img className="cover" loading="lazy" src={cover.url} alt={`${event.title}, photo 1`} />
       {others.length > 0 && (
         <div className="thumbnails">
           {others.map((photo, index) => (
-            <img key={photo.id} src={photo.url} alt={`${event.title}, photo ${index + 2}`} />
+            <img key={photo.id} loading="lazy" src={photo.url} alt={`${event.title}, photo ${index + 2}`} />
           ))}
         </div>
       )}

@@ -2,8 +2,8 @@ import { useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import { useLoad } from './useLoad.js';
 
-/** One page of events. Page and status live in the URL, so refresh and Back keep them. */
-export function useEventList(fetchPage, statuses = []) {
+/** One page of the admin table. Page and status live in the URL, so refresh and Back keep them. */
+export function useEventList(fetchPage, statuses) {
   const [params, setParams] = useSearchParams();
   const page = readPage(params.get('page'));
   const status = statuses.includes(params.get('status')) ? params.get('status') : statuses[0];

@@ -11,6 +11,7 @@ import { CategoriesRepository } from '../src/modules/categories/categories.repos
 import { PermanentDelete, TemporaryDelete } from '../src/modules/events/deleteStrategies.js';
 import { EventsRepository } from '../src/modules/events/events.repository.js';
 import { EventsService } from '../src/modules/events/events.service.js';
+import { listEventsSchemas } from '../src/modules/events/events.validation.js';
 import { PhotoStorage } from '../src/modules/events/photoStorage.js';
 
 const PHOTO = { buffer: Buffer.from('photo'), originalname: 'a.png', mimetype: 'image/png', size: 5 };
@@ -62,6 +63,18 @@ describe('events', { timeout: 20_000 }, () => {
 
   const countFiles = async () => (await fs.readdir(directory)).length;
 
+  it('accepts only a valid "after" value, and works without it', () => {
+    const parse = (query) => listEventsSchemas.query.safeParse(query);
+
+    assert.deepEqual(parse({}).data, { page: 1, limit: 10 });
+    assert.deepEqual(parse({ after: '2026-01-15T05:00:00.000Z_12' }).data.after, {
+      publishAt: new Date('2026-01-15T05:00:00.000Z'),
+      id: 12,
+    });
+    const invalid = ['', '12', '2026-01-15_12', '2026-13-45T05:00:00.000Z_12', '2026-01-15T05:00:00.000Z_0'];
+    for (const after of invalid) assert.equal(parse({ after }).success, false, after);
+  });
+
   it('publishes an event exactly at its publish time', async () => {
     // 2099 is later than all other data, so these events are first in the list.
     const { id } = await createEvent({ publishAt: '2099-01-01T10:00' });
@@ -82,6 +95,33 @@ describe('events', { timeout: 20_000 }, () => {
     assert.equal((await findIds('unpublished', before)).includes(id), true);
     assert.equal((await findIds('published', exactly)).includes(id), true);
     assert.equal((await findIds('unpublished', exactly)).includes(id), false);
+  });
+
+  it('scrolls with "after" without repeating or skipping events while the list changes', async () => {
+    const createAt = async (publishAt) => (await createEvent({ publishAt })).id;
+    // Three of these share a publish time.
+    const ids = [];
+    for (const day of ['01', '02', '03', '03', '03', '04', '05']) {
+      ids.push(await createAt(`2098-01-${day}T10:00`));
+    }
+    const now = new Date('2098-12-31T00:00:00Z');
+    const seen = [];
+    let after;
+
+    for (let batch = 1; batch <= 4; batch++) {
+      const { rows } = await eventsRepository.findPage({
+        status: 'published', now, page: 1, limit: 2, after,
+      });
+      seen.push(...rows.map((event) => event.id));
+      after = rows.at(-1);
+
+      // Changes above the reader's position, which would shift page numbers.
+      if (batch === 1) await service.deleteAsAdmin(seen[0], 'permanent');
+      if (batch === 2) await service.deleteAsAdmin(seen.at(-1), 'temporary');
+      if (batch === 3) await createAt('2098-06-01T10:00');
+    }
+
+    assert.deepEqual(seen.slice(0, ids.length), ids.toReversed());
   });
 
   it('temporary delete keeps the row, media and files', async () => {

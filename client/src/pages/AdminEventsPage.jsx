@@ -96,7 +96,7 @@ function EventTable({ events, onDelete }) {
             <td data-label="Photos">
               <div className="thumbnails">
                 {event.media.map((photo, index) => (
-                  <img key={photo.id} src={photo.url} alt={`${event.title}, photo ${index + 1}`} />
+                  <img key={photo.id} loading="lazy" src={photo.url} alt={`${event.title}, photo ${index + 1}`} />
                 ))}
               </div>
             </td>
