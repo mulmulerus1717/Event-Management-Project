@@ -8,7 +8,7 @@ dotenv.config({ path: path.join(serverRoot, '.env'), quiet: true });
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
-  CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+  CLIENT_ORIGIN: z.string().default('http://localhost:5273'),
   DB_HOST: z.string().min(1),
   DB_PORT: z.coerce.number().int().positive(),
   // The name is placed inside CREATE DATABASE, where placeholders are not allowed.

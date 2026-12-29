@@ -42,7 +42,7 @@ npm run dev
 missing. **It resets this app's tables** (`users`, `categories`, `events`, `event_media`) every
 time. Other tables are not touched.
 
-- Client: http://localhost:5173
+- Client: http://localhost:5273
 - API: http://localhost:4000/api
 
 ## Demo logins
