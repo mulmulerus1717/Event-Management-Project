@@ -85,3 +85,13 @@ temporary user that is removed afterwards.
   token. This includes photos of temporarily deleted events.
 - **Scheduled events** are hidden from `GET /events`, also for their owner. Admins can see them.
 - **Local times that happen twice** (when clocks go back) use the first occurrence.
+
+## Notes on the client
+
+- The browser sends its own time zone with every request, so events are shown in the zone of the
+  computer being used, not the zone saved with the account.
+- The published list is read when the page opens. An event whose time has just come appears on the
+  next page load or navigation, not while the page stays open.
+- All tabs of one browser share one login.
+- On Node 20, `npm install` may print `EBADENGINE` warnings for helper packages of ESLint. Lint,
+  tests and build were run on Node 20.20 and work.
