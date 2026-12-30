@@ -202,6 +202,15 @@ Paths are inside `server/src/`.
 - Category names ignore upper/lower case and accents ("Café" equals "cafe").
 - Categories cannot be edited or deleted, because the assignment does not ask for it.
 
+## Tested on
+
+| Environment | What was run |
+|---|---|
+| Windows 11, MySQL 8.4 in Docker | Everything in this README except the Sensors steps and a local MySQL install; Chrome and Edge |
+| Linux (Debian 12), Node 20.20, MySQL 8.4 | `npm run setup`, `lint`, `test`, `check:login`, `npm run dev` and the client build; no browser |
+
+Not tested: macOS, Firefox, real Safari, a physical phone.
+
 ## Known limits
 
 - The login limiter counts in memory: a restart resets it, and several servers would not share it.
