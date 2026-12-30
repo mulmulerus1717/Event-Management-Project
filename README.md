@@ -206,10 +206,11 @@ Paths are inside `server/src/`.
 
 | Environment | What was run |
 |---|---|
-| Windows 11, MySQL 8.4 in Docker | Everything in this README except the Sensors steps and a local MySQL install; Chrome and Edge |
+| Windows 11, MySQL 8.4 in Docker | Setup, dump import, `lint`, `test`, `check:login`, the app in Chrome and Edge, the Postman collection (with Newman) |
 | Linux (Debian 12), Node 20.20, MySQL 8.4 | `npm run setup`, `lint`, `test`, `check:login`, `npm run dev` and the client build; no browser |
 
-Not tested: macOS, Firefox, real Safari, a physical phone.
+Not tested: macOS, Firefox, real Safari, a physical phone, a screen reader, the Postman app, the Sensors steps,
+and a MySQL installed directly on Windows.
 
 ## Known limits
 
